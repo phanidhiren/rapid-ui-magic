@@ -43,7 +43,7 @@ export function buildMock(s: Scenario, index = 0): Transaction {
   const flags = evidence.filter((e) => (e.points ?? 0) > 0).map((e) => `${e.id} · ${e.detail}`);
   return {
     transaction_id: `TXN-${String(12843 + index).padStart(6, "0")}`, customer_id: s.customer_id,
-    customer_name: customers[s.customer_id], device_id: s.device_id, beneficiary_id: s.beneficiary_id,
+    customer_name: customers[s.customer_id] ?? s.customer_id, device_id: s.device_id, beneficiary_id: s.beneficiary_id,
     beneficiary_name: s.beneficiary_name, amount: s.amount, risk_score: s.score,
     ml_score: Math.min(98, s.score + (index % 2 ? 4 : -3)), decision: s.decision, risk_flags: flags,
     evidence, timestamp: new Date(Date.now() - index * 7 * 60000).toISOString(),
@@ -58,7 +58,8 @@ export function formatMoney(value: number) { return new Intl.NumberFormat("en-IN
 export async function investigate(input: Pick<Scenario, "customer_id" | "device_id" | "beneficiary_id" | "amount">, mockMode: boolean): Promise<Transaction> {
   if (mockMode) {
     await new Promise((resolve) => setTimeout(resolve, 3300));
-    const matched = scenarios.find((s) => s.customer_id === input.customer_id && s.amount === input.amount) ?? scenarios[2];
+    const matched = scenarios.find((s) => s.customer_id === input.customer_id && s.amount === input.amount) ?? scenarios.find((s) => s.decision === "HOLD");
+    if (!matched) throw new Error("Demo scenario unavailable.");
     return buildMock({ ...matched, ...input }, 7);
   }
   const controller = new AbortController();
@@ -70,6 +71,8 @@ export async function investigate(input: Pick<Scenario, "customer_id" | "device_
     });
     if (!response.ok) throw new Error(response.status === 404 ? "Customer or beneficiary was not found." : "The investigation service could not complete this request.");
     const data = await response.json();
-    return { ...buildMock(scenarios[2]), ...data, customer_id: input.customer_id, customer_name: customers[input.customer_id] ?? input.customer_id, device_id: input.device_id, beneficiary_id: input.beneficiary_id, amount: input.amount, timestamp: new Date().toISOString() };
+    const fallback = scenarios.find((s) => s.decision === "HOLD");
+    if (!fallback) throw new Error("Response fallback unavailable.");
+    return { ...buildMock(fallback), ...data, customer_id: input.customer_id, customer_name: customers[input.customer_id] ?? input.customer_id, device_id: input.device_id, beneficiary_id: input.beneficiary_id, amount: input.amount, timestamp: new Date().toISOString() };
   } finally { window.clearTimeout(timeout); }
 }
