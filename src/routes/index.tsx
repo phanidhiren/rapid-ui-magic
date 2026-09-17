@@ -1,24 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { CustomerApp } from "@/components/customer-app";
+import { Dashboard } from "@/components/dashboard";
+import type { Transaction } from "@/lib/fraudlens";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "FraudLens — Evidence-backed fraud investigation" },
+    { name: "description", content: "Investigate financial transactions with deterministic scoring, linked evidence, and AI-generated reports." },
+    { property: "og:title", content: "FraudLens — Evidence-backed fraud investigation" },
+    { property: "og:description", content: "Every fraud decision, backed by traceable evidence." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const [view,setView]=useState<"dashboard"|"mobile">("dashboard");
+  const [mockMode,setMockMode]=useState(true);
+  const [selected,setSelected]=useState<Transaction>();
+  return view === "mobile" ? <CustomerApp mockMode={mockMode} setMockMode={setMockMode} onOpenDashboard={(t)=>{setSelected(t);setView("dashboard")}}/> : <Dashboard mockMode={mockMode} setMockMode={setMockMode} initial={selected} onMobile={()=>setView("mobile")}/>;
 }
