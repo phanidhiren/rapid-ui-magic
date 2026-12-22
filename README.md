@@ -1,26 +1,45 @@
-# Lovable UI Magic
+# FraudLens
 
-Generate an UI for my hackathon winning project.
+**An explainable fraud-detection demo: a customer payment app and an investigator dashboard that shows *why* each transaction was held.**
 
-This project was built with [Lovable](https://lovable.dev).
+🔗 **Live demo:** https://rapid-ui-magic.lovable.app
 
-**Live app**: https://rapid-ui-magic.lovable.app
+Built with my team at a national-level **AI Agents hackathon** (2026). This repository is the frontend; it talks to our FastAPI scoring service.
 
-## Build with Lovable
+## The problem
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/fda82ac9-e05c-4e60-9486-143719d2228f).
+Fraud systems often block payments with no explanation, which frustrates customers and slows down investigators. We wanted every decision to come with evidence a person can check.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Features
 
-## Development
+- **Customer app**: a mobile payment flow that shows the decision (approve, hold, escalate) and the investigation as it happens
+- **"Why this decision?"**: every risk flag links to the evidence behind it
+- **Investigator dashboard**: decision distribution, a live queue and consistent decision colours
+- **Investigation detail**: a deterministic score waterfall with the threshold marker, compared with a quick ML risk estimate
+- **Analyst actions**: keep hold, release or escalate, with notes and an audit trail
+- **AI report** summarising each case
+- **Five offline demo scenarios** plus a live API mode, with a fail-safe offline mode
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Tech stack
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, TanStack Start / Router, Tailwind CSS, Recharts |
+| Backend (separate service) | Python FastAPI (`POST /transaction`) |
+
+See [FRAUDLENS_DEMO.md](FRAUDLENS_DEMO.md) for how to run the demo and the two-minute judge walkthrough.
+
+## How it was built
+
+I built this interface during the hackathon with AI-assisted tools (Lovable and Claude), to present our team's fraud-detection backend.
+
+## Run it locally
+
+```bash
+bun install
+bun run dev --host 0.0.0.0
 ```
+
+---
+
+Built by **R. Phani Dhiren** and team · B.Tech AI & ML, Anurag University · [GitHub](https://github.com/phanidhiren) · [LinkedIn](https://www.linkedin.com/in/phani-dhiren-766816361)
